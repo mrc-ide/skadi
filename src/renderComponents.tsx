@@ -11,6 +11,7 @@ import ParamValue from "./components/ParamValue";
 import ParamMin from "./components/ParamMin";
 import ParamMax from "./components/ParamMax";
 import FieldValue from "./components/FieldValue";
+import CustomPlot from "./components/CustomPlot";
 
 type RenderFunc = (el: Element, getJsx: () => JSX.Element) => void
 
@@ -110,5 +111,16 @@ export const renderFormEls = (store: string, renderWithStore: RenderFunc) => {
       formId: getAttr("formid", el)!,
     };
     renderWithStore(el, () => <Form {...props}/>)
+  })
+};
+
+export const renderCustomPlotEls = (store: string, renderWithStore: RenderFunc) => {
+  const els = getEls("customPlot", { store });
+  return els.map(el =>  {
+   const props = {
+      store,
+      id: getAttr("id", el)!,
+    };
+    renderWithStore(el, () => <CustomPlot {...props}/>)
   })
 };

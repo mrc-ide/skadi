@@ -4,6 +4,85 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>skadi</title>
+    <script>
+      var skadiHooks = {
+        ["basic:1"]: {
+          afterAllRuns: (result) => {
+            // get sensitivity traces from result
+            const sens = result.groups.find(g => g.group === "sensitivity");
+            const sens1S = sens.data[0].res.values[0]["S"];
+            const sens2S = sens.data[1].res.values[0]["S"];
+            const sens3S = sens.data[2].res.values[0]["S"];
+
+            // compute custom average
+            const sAverage = [];
+            for (let i = 0; i < sens1S.length; i++) {
+              sAverage.push((sens1S[i] + sens2S[i] + sens3S[i]) / 3);
+            }
+            
+            // all have same times so just take it from "main" trace
+            const times = result.main.times;
+
+            // this will be available in the "customPlot" hook
+            result.custom = {};
+            result.custom.sAverage = { times, values: sAverage };
+          },
+
+          customPlot: (id, el, result, skadiChart, store) => {
+            // can switch based on id in this function to have logic for
+            // multiple custom plots
+            console.log("this is custom plot:", id);
+
+            // boilerplate for making skadi chart lines
+            let yMin = Infinity;
+            let yMax = -Infinity;
+            const { values, times } = result.custom.sAverage;
+            values.forEach(v => {
+              if (v < yMin) yMin = v;
+              if (v > yMax) yMax = v;
+            });
+
+            const line = {
+              points: [],
+              style: {}
+            };
+            for (let i = 0; i < times.length; i++) {
+              line.points.push({ x: [times[i]], y: [values[i]] })
+            }
+            line.style.strokeColor = "purple";
+
+            // can also make a dotted vertical line at x = 6
+            const straightLine = {
+              points: [],
+              style: { strokeDasharray: "5 5" }
+            };
+            for (let i = 0; i < 25_000_000; i += 50000) {
+              straightLine.points.push({ x: [6], y: [i] })
+            }
+
+
+            skadiChart.start()
+              .xBottom().numerical()
+              .yLeft().numerical()
+              .startHtml()
+              .addElement(el)
+              .startData()
+              .registerLines([line, straightLine])
+              .startConfig()
+              .configureDomain({
+                x: { start: [{ domain: [0, 15] }] },
+                y: { start: [{ domain: [Math.min(yMin, yMax - 50000), yMax] }] }
+              })
+              .startVisual()
+              .addAxes()
+              .addTraces()
+              .startInteractive()
+              .addZoom()
+              .end()
+          },
+        }
+      }
+    </script>
   </head>
   <body>
     <!-- Config for basic store -->
@@ -73,13 +152,24 @@
          w-min="1"
          w-max="10"
          w-step="0.1"></div>
+    <div class="w-parCfg"
+         w-store="basic:1"
+         w-par="sigma"
+         w-val="2"
+         w-min="0"
+         w-max="2.5"
+         w-step="0.1"></div>
 
+    <div>beta</div>
     <div class="w-parSlider" w-store="basic:1" w-par="beta"></div>
+    <div>sigma</div>
+    <div class="w-parSlider" w-store="basic:1" w-par="sigma"></div>
 
     <div class="graph-container">
       <div class="w-plot" data-w-type="ref" w-store="basic:1" w-id="2"></div>
       <div class="w-plot" data-w-type="ref" w-store="basic:1" w-id="2"></div>
       <div class="w-plot" data-w-type="cfg" w-store="basic:1" w-vars="S, R"></div>
+      <div class="w-customPlot" w-store="basic:1" w-id="customPlot1"></div>
     </div>
 
 
@@ -118,7 +208,7 @@
     <script type="module" src="/src/index.tsx"></script>
   </body>
   <style>
-  .w-plot {
+  .w-plot, .w-customPlot {
     width: 33%;
   }
 

@@ -112,6 +112,13 @@ export const htmlSchemas = [
       { name: "formid", type: "formId" },
     ]
   },
+  {
+    class: "customPlot",
+    attrs: [
+      { name: "store", type: "string" },
+      { name: "id", type: "string" },
+    ]
+  },
 ] as const satisfies HtmlSchemaSatisfies[];
 export type HtmlSchemas = typeof htmlSchemas;
 

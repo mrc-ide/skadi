@@ -12,6 +12,7 @@ export type Generator =
 export type ModelRunResult = {
   main: NamedResult,
   static: { id: string, data: NamedResult }[];
+  groups: { group: string, data: { id: string, res: NamedResult }[] }[];
 }
 
 export type Metadata = any
