@@ -4,7 +4,7 @@ import './index.css'
 import { getStores } from './store'
 import { JSX } from 'solid-js';
 import { objForEach } from './utils';
-import { renderFieldValueEls, renderFormEls, renderParamMaxEls, renderParamMinEls, renderParamSliderEls, renderParamValueEls, renderPlotEls, renderReactivityEls } from './renderComponents';
+import { renderCustomPlotEls, renderFieldValueEls, renderFormEls, renderParamMaxEls, renderParamMinEls, renderParamSliderEls, renderParamValueEls, renderPlotEls, renderReactivityEls } from './renderComponents';
 
 const main = async () => {
   objForEach(
@@ -24,6 +24,7 @@ const main = async () => {
       renderParamMinEls(store, renderWithStore);
       renderParamMaxEls(store, renderWithStore);
       renderPlotEls(store, renderWithStore);
+      renderCustomPlotEls(store, renderWithStore);
       renderFormEls(store, renderWithStore);
       renderReactivityEls(store, renderWithStore);
     }

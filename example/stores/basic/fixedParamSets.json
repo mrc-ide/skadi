@@ -42,5 +42,26 @@
         }
       }
     }
+  },
+  {
+    "id": "sens1",
+    "group": "sensitivity",
+    "user": {
+      "beta": 3.5
+    }
+  },
+  {
+    "id": "sens2",
+    "group": "sensitivity",
+    "user": {
+      "beta": 4
+    }
+  },
+  {
+    "id": "sens3",
+    "group": "sensitivity",
+    "user": {
+      "beta": 4.5
+    }
   }
 ]

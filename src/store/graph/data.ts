@@ -212,6 +212,7 @@ export const getAllData = (storeName: string, fixed: Fixed, params: Params) => {
     }),
   };
 
+  doHook(storeName, "afterAllRuns", res, fixed, userParams);
   return {
     rawData: res,
     plotData: fixed.html.processed.plot.map(g => getPlotData(fixed, res, g))
