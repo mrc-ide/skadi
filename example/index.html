@@ -4,6 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>skadi</title>
+    <script>
+      var skadiHooks = {
+        ["basic:1"]: {
+          afterEachRun: (data, fixed, params) => {
+            console.log({data, fixed, params});
+          }
+        }
+      }
+    </script>
   </head>
   <body>
     <!-- Config for basic store -->

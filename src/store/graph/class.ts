@@ -3,7 +3,7 @@ import { graphConfigKeys } from "../../schemas/html/schema";
 import { GraphConfig, GraphHtmlMetadata } from "../../schemas/html/types";
 import { Params } from "../../schemas/json/types";
 import { objAssignIfTruthy, objFilter, objKeys } from "../../utils";
-import { Fixed, PlotData } from "../types";
+import { Fixed, ModelRunResult, PlotData } from "../types";
 import { defaultRange, getAllData } from "./data";
 import { Range, ReadOnly, Values } from "../../utils/types";
 import { supportedVariants } from "../../schemas/html/validate";
@@ -128,14 +128,17 @@ type SetGraphPayload = Values<{
 export class GraphStateClass {
   private graphStates: GraphState[];
   private syncKeys: SyncableKey[];
+  rawData: ModelRunResult;
 
   constructor(
+    private storeName: string,
     private fixed: Fixed,
     private params: Params
   ) {
-    const allData = this.getAllData();
+    const { rawData, plotData } = this.getAllData();
+    this.rawData = rawData;
     this.graphStates = fixed.html.processed.plot.map((g, i) => {
-      const data = allData[i];
+      const data = plotData[i];
       const config = new GraphConfigClass(fixed, data, g);
 
       const [fullRerender, setFullRerender] = createSignal(false);
@@ -158,7 +161,7 @@ export class GraphStateClass {
     this.syncKeys.forEach(s => syncableKeyToInitialFn[s](this.graphStates));
   };
 
-  private getAllData = () => getAllData(this.fixed, this.params);
+  private getAllData = () => getAllData(this.storeName, this.fixed, this.params);
 
   getGraph = (id: string) => this.graphStates.find(g => g.id === id)!;
 
@@ -188,9 +191,10 @@ export class GraphStateClass {
 
   updateParams = (params: Params) => {
     this.params = params;
-    const allData = this.getAllData();
+    const { rawData, plotData } = this.getAllData();
+    this.rawData = rawData;
     this.graphStates.forEach((g, i) => {
-      const data = allData[i];
+      const data = plotData[i];
       g.data = data;
       g.config.set({
         xrange: data.extents.x,

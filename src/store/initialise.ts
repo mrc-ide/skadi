@@ -21,7 +21,9 @@ export const getInitialisedStore = async (
 
   const formsStore = getFormsStore(fixed);
   const paramsStore = await getParamsStore(storeName, fixed, formsStore.form());
-  const graphStateStore = { graphStates: new GraphStateClass(fixed, paramsStore.params()) };
+  const graphStateStore = {
+    graphStates: new GraphStateClass(storeName, fixed, paramsStore.params())
+  };
 
   const store: Store = {
     name: storeName,

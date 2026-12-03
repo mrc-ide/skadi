@@ -112,6 +112,11 @@ export const jsonSchemas = [
           properties: parameterValue,
         },
         {
+          key: "group",
+          optional: true,
+          type: "string",
+        },
+        {
           key: "user",
           optional: true,
           type: "object",

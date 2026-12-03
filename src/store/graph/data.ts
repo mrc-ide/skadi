@@ -2,10 +2,13 @@ import { ContinuousGeneratorODE, DiscreteGenerator, System } from "@reside-ic/du
 import { Fixed, ModelRunResult, PlotData, Range } from "../types";
 import { BarStyle, LineStyle, Params, ParamValue, ParamValues, Stroke, Styles } from "../../schemas/json/types";
 import { GraphHtmlMetadata } from "../../schemas/html/types";
-import { objMap } from "../../utils";
+import { addIfNotIn, objMap } from "../../utils";
 import { supportedVariants } from "../../schemas/html/validate";
+import { doHook } from "../../hooks/utils";
 
-const runModel = (fixed: Fixed, params: ParamValues) => {
+const runModel = (storeName: string, fixed: Fixed, params: ParamValues) => {
+  doHook(storeName, "beforeEachRun", fixed, params);
+
   const { startTime, endTime, particles, dt } = fixed.json.config;
   const sys = fixed.json.model.metadata.time === "discrete"
     ? System.createDiscrete(
@@ -34,6 +37,7 @@ const runModel = (fixed: Fixed, params: ParamValues) => {
     vars
   );
 
+  doHook(storeName, "afterEachRun", data, fixed, params);
   return data;
 };
 
@@ -182,15 +186,34 @@ const getPlotData = (
   return plotData;
 };
 
-export const getAllData = (fixed: Fixed, params: Params) => {
+export const getAllData = (storeName: string, fixed: Fixed, params: Params) => {
   const userParams = { ...params.user, ...params.static };
+  doHook(storeName, "beforeAllRuns", fixed, userParams);
+  
+  const paramSets = fixed.json.fixedParamSets.filter(p => !p.group);
+  const groupedParamSets = fixed.json.fixedParamSets.filter(p => p.group);
+  const groups = groupedParamSets
+    .reduce((g, p) => addIfNotIn(g, p.group!), [] as string[])
+
   const res: ModelRunResult = {
-    main: runModel(fixed, userParams),
-    static: fixed.json.fixedParamSets.map(p => {
+    main: runModel(storeName, fixed, userParams),
+    static: paramSets.map(p => {
       const params = { ...userParams, ...p.user, ... p.static };
-      return { id: p.id, data: runModel(fixed, params) };
-    })
+      return { id: p.id, data: runModel(storeName, fixed, params) };
+    }),
+    groups: groups.map(g => {
+      return {
+        group: g,
+        data: groupedParamSets.filter(p => p.group === g).map(p => {
+          const params = { ...userParams, ...p.user, ... p.static };
+          return { id: p.id, res: runModel(storeName, fixed, params) };
+        }),
+      };
+    }),
   };
 
-  return fixed.html.processed.plot.map(g => getPlotData(fixed, res, g));
+  return {
+    rawData: res,
+    plotData: fixed.html.processed.plot.map(g => getPlotData(fixed, res, g))
+  };
 };
