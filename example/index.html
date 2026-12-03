@@ -56,7 +56,7 @@
               points: [],
               style: { strokeDasharray: "5 5" }
             };
-            for (let i = 0; i < 20_000_000; i += 100000) {
+            for (let i = 0; i < 25_000_000; i += 50000) {
               straightLine.points.push({ x: [6], y: [i] })
             }
 
@@ -71,7 +71,7 @@
               .startConfig()
               .configureDomain({
                 x: { start: [{ domain: [0, 15] }] },
-                y: { start: [{ domain: [yMin, yMax] }] }
+                y: { start: [{ domain: [Math.min(yMin, yMax - 50000), yMax] }] }
               })
               .startVisual()
               .addAxes()
@@ -152,8 +152,18 @@
          w-min="1"
          w-max="10"
          w-step="0.1"></div>
+    <div class="w-parCfg"
+         w-store="basic:1"
+         w-par="sigma"
+         w-val="2"
+         w-min="0"
+         w-max="2.5"
+         w-step="0.1"></div>
 
+    <div>beta</div>
     <div class="w-parSlider" w-store="basic:1" w-par="beta"></div>
+    <div>sigma</div>
+    <div class="w-parSlider" w-store="basic:1" w-par="sigma"></div>
 
     <div class="graph-container">
       <div class="w-plot" data-w-type="ref" w-store="basic:1" w-id="2"></div>
