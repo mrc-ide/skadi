@@ -1,3 +1,4 @@
+import { expect } from "vitest";
 import { syncableKeys } from "../../store/graph/class";
 import { all, callIfDuplicate, isNullish, objFromVals, splitComma } from "../../utils";
 import { JsonPayload } from "../json/types";
@@ -71,7 +72,7 @@ const validateSingleAttrs = (attrsSchema: AttrSchema[], el: Element, json: JsonP
   });
 };
 
-const validateStructure = (store: string, json: JsonPayload) => {
+export const validateStructure = (store: string, json: JsonPayload) => {
   htmlSchemas.forEach(schema => {
     const els = getEls(schema.class, { store });
 

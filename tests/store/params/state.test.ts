@@ -12,31 +12,36 @@ const getFixed = (pars: Pars): Fixed => {
         parCfg: Object.entries(pars)
           .map(([par, val]) => ({ par, val }))
       }
+    },
+    json: {
+      forms: []
     }
   } as any as Fixed;
 };
 
 const setupParamsTest = (pars: Pars) => {
   return renderHook(
-    () => getParamsStore(getFixed(pars))
+    () => getParamsStore("store", getFixed(pars), {})
   ).result;
 };
 
 describe("params state", () => {
-  test("initialises pars", () => {
-    const { params } = setupParamsTest({
+  test("initialises pars", async () => {
+    const promise = setupParamsTest({
       beta: 4, sigma: 3
     });
+    const { params } = await promise;
     expect(params()).toStrictEqual({
       static: {},
       user: { beta: 4, sigma: 3 }
     })
   });
 
-  test("producer interface", () => {
-    const { params, setParams } = setupParamsTest({
+  test("producer interface", async () => {
+    const promise = setupParamsTest({
       beta: 4, sigma: 3
     });
+    const { params, setParams } = await promise;
     setParams(p => p.user.beta = 100);
     expect(params()).toStrictEqual({
       static: {},

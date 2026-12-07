@@ -56,7 +56,7 @@ export type Model = JsonPayload["model"]
 export type ModelMetadata = JsonPayload["model"]["metadata"]
 export type FixedParamSet = JsonPayload["fixedParamSets"]
 export type Params = Concrete<
-  Omit<NonNullable<JsonPayload["fixedParamSets"][number]>, "styles" | "id">
+  Omit<NonNullable<JsonPayload["fixedParamSets"][number]>, "styles" | "id" | "group">
 >
 export type ParamValues = NonNullable<JsonPayload["fixedParamSets"][number]["user"]>
 export type ParamValue = ParamValues[string]
