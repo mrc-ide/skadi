@@ -1,4 +1,3 @@
-import { expect } from "vitest";
 import { syncableKeys } from "../../store/graph/class";
 import { all, callIfDuplicate, isNullish, objFromVals, splitComma } from "../../utils";
 import { JsonPayload } from "../json/types";
