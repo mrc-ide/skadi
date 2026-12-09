@@ -71,7 +71,7 @@ const validateSingleAttrs = (attrsSchema: AttrSchema[], el: Element, json: JsonP
   });
 };
 
-const validateStructure = (store: string, json: JsonPayload) => {
+export const validateStructure = (store: string, json: JsonPayload) => {
   htmlSchemas.forEach(schema => {
     const els = getEls(schema.class, { store });
 

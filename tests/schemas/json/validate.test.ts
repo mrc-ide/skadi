@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { JsonType, ModelMetadata } from "../../../src/schemas/json/types";
-import { validateJsonType } from "../../../src/schemas/json/validate";
+import { FormConfig, JsonType, ModelMetadata } from "../../../src/schemas/json/types";
+import { validateFixedParamSetIdNotMain, validateFormDefault, validateIdUnique, validateJsonType } from "../../../src/schemas/json/validate";
 
 describe("validateJsonType", () => {
   const modelMetadata: ModelMetadata = {
@@ -128,5 +128,61 @@ describe("validateJsonType", () => {
     expectValidateErr(jsonType, 3);
     expectValidateErr(jsonType, "hey");
     expectValidateErr(jsonType, {}, ["type does not match set"]);
+  });
+
+  test("error if string outside string union", () => {
+    const jsonType: JsonType = {
+      type: "stringUnion",
+      values: ["foo", "bar"],
+    };
+    expectValidateErr(jsonType, "foo");
+    expectValidateErr(jsonType, "bar");
+    expectValidateErr(jsonType, "baz", ["one of foo, bar"]);
+  });
+
+  test("errors if not variable or parameter", () => {
+    let jsonType: JsonType = { type: "variable" };
+    expectValidateErr(jsonType, "v1");
+    expectValidateErr(jsonType, "v2");
+    expectValidateErr(jsonType, "v3", ["expected a variable"]);
+
+    jsonType = { type: "parameter" };
+    expectValidateErr(jsonType, "p1");
+    expectValidateErr(jsonType, "p2");
+    expectValidateErr(jsonType, "p3", ["expected a parameter"]);
+  });
+
+  test("fixed parameter sets cannot have main id", () => {
+    const fixedParamSets = [
+      { id: "foo" }, { id: "main" }, { id: "bar" },
+    ];
+    expect(() => validateFixedParamSetIdNotMain(fixedParamSets))
+      .toThrow('"main" is a reserved id');
+  });
+
+  test("validates unique id", () => {
+    const arr = [
+      { id: "2" }, { id: "1" }, { id: "2" },
+    ];
+    expect(() => validateIdUnique("forms", arr as any))
+      .toThrow('duplicate id');
+  });
+
+  test("validates form default", () => {
+    const forms: FormConfig[] = [{
+      id: "foo",
+      fields: [
+        {
+          label: "country",
+          options: [
+            { id: "1", label: "uk" },
+            { id: "2", label: "us" },
+          ],
+          default: "ur"
+        }
+      ],
+    }];
+    expect(() => validateFormDefault(forms))
+      .toThrow("default id does not exist");
   });
 });

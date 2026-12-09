@@ -9,8 +9,7 @@
     "build": "vite build",
     "type-check": "tsc --noEmit -p tsconfig.app.json",
     "post-build": "mv ./dist/example/build/index.html ./dist && rm -r ./dist/example/ && cp -r ./example/build/stores ./dist",
-    "test:unit": "vitest",
-    "test:e2e": "playwright test"
+    "test:unit": "vitest"
   },
   "dependencies": {
     "@kobalte/core": "^0.13.11",

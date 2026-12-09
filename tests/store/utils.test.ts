@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { addIfNotIn, callIfDuplicate, concatIfNotIn, Eq, iterate, objAssignIfTruthy, objFilter, objForEach, objFrom, objFromVals, objKeys, objLen, objMap, objMapStatic, objMergeAndAssignKey, pushIfNotIn, unique } from "../../src/store/utils";
+import { addIfNotIn, callIfDuplicate, concatIfNotIn, Eq, iterate, objAssignIfTruthy, objFilter, objForEach, objFrom, objFromVals, objKeys, objLen, objMap, objMapStatic, objMergeAndAssignKey, pushIfNotIn, unique } from "../../src/utils/index";
 
 const numArr1 = () => [1, 2, 3];
 const numArr2 = () => [2, 3, 4];

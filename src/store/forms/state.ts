@@ -13,7 +13,11 @@ export const getParamsFromForm = async (storeName: string, fixed: Fixed, form: F
     .flatMap(form => form.fields.map(f => f.label))
     .map(field => form[field].id)
     .join("__");
-  return await getFormAsset(storeName.split(":")[0], fileName);
+  if (fileName) {
+    return await getFormAsset(storeName.split(":")[0], fileName);
+  } else {
+    return {};
+  }
 };
 
 export const getFormsStore = (fixed: Fixed) => {
